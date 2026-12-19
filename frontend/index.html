@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DisruptIQ | Supply Chain Intelligence</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- FIRST ADMIN REGISTRATION PAGE -->
+    <section id="adminRegisterPage" class="login-container" style="display: none;">
+        <div class="login-box">
+            <h1>DisruptIQ</h1>
+            <p>Supply Chain Intelligence System</p>
+
+            <h2>Create Admin Account</h2>
+            <p>Set up your first administrator account</p>
+
+            <form id="adminRegisterForm">
+                <label>Admin Name</label>
+                <input type="text" id="adminName" placeholder="Enter your name" required>
+
+                <label>Email Address</label>
+                <input type="email" id="adminEmail" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="adminPassword" placeholder="Create a strong password" minlength="8" required>
+
+                <label>Confirm Password</label>
+                <input type="password" id="adminConfirmPassword" placeholder="Confirm your password" minlength="8" required>
+
+                <button type="submit">Create Admin Account</button>
+                <p id="adminRegisterMessage"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- LOGIN PAGE -->
+    <section id="loginPage" class="login-container">
+        <div class="login-box">
+            <h1>DisruptIQ</h1>
+            <p>Supply Chain Intelligence System</p>
+
+            <h2>Welcome Back</h2>
+            <p>Login to your department</p>
+
+            <form id="loginForm">
+                <label>Select Login Type</label>
+
+                <select id="loginRole" required>
+                    <option value="">Select Department</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Supplier">Supplier Department</option>
+                    <option value="Material">Material Department</option>
+                    <option value="Inventory">Inventory Department</option>
+                    <option value="Disruption">Disruption Department</option>
+                    <option value="Team">Team Department</option>
+                </select>
+
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+
+                <button type="submit">Login</button>
+
+                <p id="loginMessage"></p>
+
+                <p>
+                    First time here?
+                    <a href="#" onclick="showAdminRegistration(); return false;">
+                        Set up Admin Account
+                    </a>
+                </p>
+            </form>
+        </div>
+    </section>
+
+    <!-- MAIN LAYOUT -->
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <h2>Disrupt<span>IQ</span></h2>
+            <p class="subtitle">Supply Chain Intelligence</p>
+
+            <nav>
+                <a href="#" class="active" onclick="showPage('dashboard', this)">Dashboard</a>
+                <a href="#" onclick="showPage('suppliers', this)">Suppliers</a>
+                <a href="#" onclick="showPage('materials', this)">Materials</a>
+                <a href="#" onclick="showPage('inventory', this)">Inventory</a>
+                <a href="#" onclick="showPage('disruptions', this)">Disruptions</a>
+                <a href="#" onclick="showPage('teams', this)">Teams</a>
+                <a href="#" onclick="showPage('users', this)">User Management</a>
+                <a href="#" onclick="logoutUser()">Logout</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header>
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p>Monitor and manage your supply chain operations.</p>
+                </div>
+                <div class="admin">Admin</div>
+            </header>
+
+            <!-- DASHBOARD -->
+            
+<section id="dashboard" class="page">
+    <h2>Supply Chain Overview</h2>
+
+    <!-- Summary Cards -->
+    <div class="cards">
+        <div class="card">
+            <p>Total Suppliers</p>
+            <h2 id="supplierCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Materials</p>
+            <h2 id="materialCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Inventory Items</p>
+            <h2 id="inventoryCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Disruptions</p>
+            <h2 id="disruptionCount">0</h2>
+        </div>
+    </div>
+
+    <!-- Disruption Priority Overview -->
+    <div class="panel">
+        <h3>Disruption Priority Overview</h3>
+        <div id="dashboardPriority">
+            Loading disruption priorities...
+        </div>
+    </div>
+
+    <!-- Recent Disruptions -->
+    <div class="panel">
+        <h3>Recent Disruptions</h3>
+        <div id="recentDisruptions">
+            Loading recent disruptions...
+        </div>
+    </div>
+
+    <!-- Inventory Alerts -->
+    <div class="panel">
+        <h3>Low Stock Alerts</h3>
+        <div id="inventoryAlerts">
+            Loading inventory alerts...
+        </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="panel">
+        <h3>Welcome to DisruptIQ</h3>
+        <p>
+            DisruptIQ helps monitor suppliers, materials, inventory
+            and supply chain disruptions through centralized
+            reporting and rule-based intelligence.
+        </p>
+    </div>
+</section>
+
+
+            <!-- SUPPLIERS -->
+            <section id="suppliers" class="page hidden">
+                <h2>Supplier Management</h2>
+
+                <form id="supplierForm">
+                    <input type="text" id="supplierName" placeholder="Supplier Name" required>
+                    <input type="text" id="contactPerson" placeholder="Contact Person" required>
+                    <input type="email" id="supplierEmail" placeholder="Email" required>
+                    <input type="tel" id="supplierPhone" placeholder="Phone" required>
+                    <input type="text" id="supplierAddress" placeholder="Address" required>
+
+                    <button type="submit">Add Supplier</button>
+                </form>
+
+                <div class="panel">
+                    <h3>Supplier List</h3>
+                    <div id="supplierList">Loading suppliers...</div>
+                </div>
+            </section>
+
+            <!-- MATERIALS -->
+            <section id="materials" class="page hidden">
+                <h2>Material Management</h2>
+
+                <form id="materialForm">
+                    <input type="text" id="materialName" placeholder="Material Name" required>
+                    <input type="text" id="materialCode" placeholder="Material Code" required>
+                    <input type="text" id="materialCategory" placeholder="Category" required>
+
+                    <select id="materialCriticality" required>
+                        <option value="">Select Criticality</option>
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                    <select id="materialSupplier" required>
+                        <option value="">Select Supplier</option>
+                    </select>
+
+                    <button type="submit">Add Material</button>
+                </form>
+
+                <div class="panel">
+                    <h3>Material List</h3>
+                    <div id="materialList">Loading materials...</div>
+                </div>
+            </section>
+
+            <!-- INVENTORY -->
+            <section id="inventory" class="page hidden">
+                <h2>Inventory Management</h2>
+
+                <form id="inventoryForm">
+                    <select id="inventoryMaterial" required>
+                        <option value="">Select Material</option>
+                    </select>
+
+                    <input type="text" id="warehouse" placeholder="Warehouse Name" required>
+
+                    <input type="number" id="availableStock" placeholder="Available Stock" min="0" required>
+
+                    <input type="number" id="dailyUsage" placeholder="Average Daily Usage" min="0.01" step="0.01" required>
+
+                    <input type="number" id="minimumStock" placeholder="Minimum Stock Level" min="0" required>
+
+                    <button type="submit">Add Inventory</button>
+                </form>
+
+                <div class="panel">
+                    <h3>Inventory List</h3>
+                    <div id="inventoryList">Loading inventory...</div>
+                </div>
+            </section>
+
+            <!-- DISRUPTIONS -->
+            <section id="disruptions" class="page hidden">
+                <h2>Disruption Management</h2>
+
+                <form id="disruptionForm">
+                    <select id="disruptionType" required>
+                        <option value="">Select Disruption Type</option>
+                        <option value="Delivery Delay">Delivery Delay</option>
+                        <option value="Supplier Issue">Supplier Issue</option>
+                        <option value="Transportation Issue">Transportation Issue</option>
+                        <option value="Material Shortage">Material Shortage</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <input
+                        type="number"
+                        id="expectedDelayDays"
+                        placeholder="Expected Delay (Days)"
+                        min="0"
+                        step="0.1"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="disruptionDescription"
+                        placeholder="Describe the disruption"
+                        required
+                    >
+
+                    <select id="inventoryItem" required>
+                        <option value="">Select Inventory Item</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        id="reportedBy"
+                        placeholder="Reported By"
+                        required
+                    >
+
+                    <button type="submit">Report Disruption</button>
+                </form>
+
+                <div class="panel">
+                    <h3>Reported Disruptions</h3>
+                    <div id="disruptionList">Loading disruptions...</div>
+                </div>
+            </section>
+
+            <!-- TEAMS -->
+            <section id="teams" class="page hidden">
+                <h2>Team Management</h2>
+
+                <form id="teamForm">
+                    <input type="text" id="teamName" placeholder="Team Name" required>
+                    <input type="text" id="teamLeader" placeholder="Team Leader" required>
+                    <input type="email" id="teamEmail" placeholder="Team Email" required>
+                    <input type="text" id="teamDepartment" placeholder="Department" required>
+
+                    <select id="teamAvailability" required>
+                        <option value="">Select Availability</option>
+                        <option value="Available">Available</option>
+                        <option value="Busy">Busy</option>
+                    </select>
+
+                    <button type="submit">Add Team</button>
+                </form>
+
+                <div class="panel">
+                    <h3>Registered Teams</h3>
+                    <div id="teamList">Loading teams...</div>
+                </div>
+            </section>
+
+            <!-- USER MANAGEMENT -->
+            <section id="users" class="page hidden">
+                <h2>Department Account Management</h2>
+
+                <form id="userForm">
+                    <input type="text" id="userName" placeholder="Employee Name" required>
+
+                    <input type="email" id="userEmail" placeholder="Email Address" required>
+
+                    <input
+                        type="password"
+                        id="userPassword"
+                        placeholder="Password (minimum 8 characters)"
+                        minlength="8"
+                        required
+                    >
+
+                    <select id="userDepartment" required>
+                        <option value="">Select Department</option>
+                        <option value="Supplier">Supplier</option>
+                        <option value="Material">Material</option>
+                        <option value="Inventory">Inventory</option>
+                        <option value="Disruption">Disruption</option>
+                        <option value="Team">Team</option>
+                    </select>
+
+                    <button type="submit">Create Department Account</button>
+
+                    <p id="userMessage"></p>
+                </form>
+
+                <div class="panel">
+                    <h3>Registered Department Users</h3>
+                    <div id="userList">Loading users...</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT FILE -->
+    <script src="./js/script.js"></script>
+
+</body>
+</html>
