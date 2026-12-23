@@ -7,14 +7,13 @@ const Inventory = require("../models/Inventory");
 const { verifyToken, allowDepartment } =
     require("../middleware/authMiddleware");
 
-// Protect all inventory routes
-router.use(verifyToken, allowDepartment("Inventory"));
+// All inventory routes require login
+router.use(verifyToken);
 
-// Add new inventory
-router.post("/", async (req, res) => {
+// Add inventory: Admin and Inventory department only
+router.post("/", allowDepartment("Inventory"), async (req, res) => {
     try {
         const inventory = new Inventory(req.body);
-
         const savedInventory = await inventory.save();
 
         const populatedInventory = await Inventory.findById(savedInventory._id)
@@ -29,7 +28,6 @@ router.post("/", async (req, res) => {
             message: "Inventory added successfully",
             inventory: populatedInventory
         });
-
     } catch (error) {
         res.status(400).json({
             message: error.message
@@ -37,8 +35,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-// Get all inventory
-router.get("/", async (req, res) => {
+// View inventory: Admin, Inventory and Disruption departments
+router.get("/", allowDepartment("Inventory", "Disruption"), async (req, res) => {
     try {
         const inventory = await Inventory.find()
             .populate({
@@ -49,7 +47,6 @@ router.get("/", async (req, res) => {
             });
 
         res.status(200).json(inventory);
-
     } catch (error) {
         res.status(500).json({
             message: error.message
@@ -57,8 +54,8 @@ router.get("/", async (req, res) => {
     }
 });
 
-// Get inventory by ID
-router.get("/:id", async (req, res) => {
+// View inventory by ID: Admin, Inventory and Disruption departments
+router.get("/:id", allowDepartment("Inventory", "Disruption"), async (req, res) => {
     try {
         const inventory = await Inventory.findById(req.params.id)
             .populate({
@@ -75,7 +72,6 @@ router.get("/:id", async (req, res) => {
         }
 
         res.status(200).json(inventory);
-
     } catch (error) {
         res.status(400).json({
             message: error.message

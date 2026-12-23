@@ -52,8 +52,9 @@ const adminOnly = (req, res, next) => {
 
     next();
 };
-// Allow Admin or the assigned Department User
-const allowDepartment = (department) => {
+
+// Allow Admin or the assigned Department User(s)
+const allowDepartment = (...departments) => {
     return (req, res, next) => {
         if (req.user.role === "Admin") {
             return next();
@@ -61,7 +62,7 @@ const allowDepartment = (department) => {
 
         if (
             req.user.role === "Department User" &&
-            req.user.department === department
+            departments.includes(req.user.department)
         ) {
             return next();
         }

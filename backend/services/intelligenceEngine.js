@@ -1,32 +1,65 @@
 
 const evaluateDisruption = (inventory, expectedDelayDays) => {
 
-    // Calculate available stock coverage
+    // Step 1: Validate required information
+    if (!inventory || expectedDelayDays === undefined || expectedDelayDays === null) {
+        return {
+            priority: "Needs Data Review",
+            explanation: "Required inventory or delivery delay information is missing.",
+            recommendedAction: "Verify the inventory and expected delivery delay details."
+        };
+    }
+
+    // Step 2: Read inventory and material details
+    const availableStock = Number(inventory.availableStock);
+
+    const dailyUsage = Number(
+        inventory.averageDailyUsage ?? inventory.dailyUsage
+    );
+
+    const delayDays = Number(expectedDelayDays);
+
+    const criticality =
+        inventory.material?.criticality ??
+        inventory.criticality;
+
+    // Step 3: Validate input values
+    if (
+        !Number.isFinite(availableStock) ||
+        availableStock < 0 ||
+        !Number.isFinite(dailyUsage) ||
+        dailyUsage < 0 ||
+        !Number.isFinite(delayDays) ||
+        delayDays < 0 ||
+        !["Critical", "High", "Medium", "Low"].includes(criticality)
+    ) {
+        return {
+            priority: "Needs Data Review",
+            explanation: "Some required inventory or material information is missing or invalid.",
+            recommendedAction: "Verify available stock, daily usage, material criticality and expected delay."
+        };
+    }
+
+    // Step 4: Calculate available stock coverage
     const stockCoverageDays =
-        inventory.dailyUsage > 0
-            ? inventory.availableStock / inventory.dailyUsage
+        dailyUsage > 0
+            ? availableStock / dailyUsage
             : Infinity;
 
-    const shortageGap = expectedDelayDays - stockCoverageDays;
+    const shortageGap = delayDays - stockCoverageDays;
 
     let priority;
     let explanation;
     let recommendedAction;
+    let ruleId;
 
-    // Rule 1: Delivery delay does not exceed stock coverage
-    if (shortageGap <= 0) {
-        priority = "Low";
-
-        explanation =
-            "Available stock is sufficient to cover the expected delivery delay.";
-
-        recommendedAction =
-            "Monitor inventory and track the supplier delivery.";
-    }
-
-    // Rule 2: Critical material shortage
-    else if (inventory.criticality === "Critical") {
+    // Rule R-01: Critical material shortage
+    if (
+        criticality === "Critical" &&
+        delayDays > stockCoverageDays
+    ) {
         priority = "Critical";
+        ruleId = "R-01";
 
         explanation =
             "The material is critical and the expected delivery delay exceeds available stock coverage. Production may be interrupted.";
@@ -35,51 +68,56 @@ const evaluateDisruption = (inventory, expectedDelayDays) => {
             "Immediately escalate the issue and arrange an alternative supplier or emergency stock.";
     }
 
-    // Rule 3: High criticality material shortage
-    else if (inventory.criticality === "High") {
+    // Rule R-02: Expected delay exceeds stock coverage
+    else if (delayDays > stockCoverageDays) {
         priority = "High";
+        ruleId = "R-02";
 
         explanation =
-            "The expected delivery delay exceeds stock coverage for a high-criticality material.";
+            "The expected delivery delay exceeds available stock coverage, creating a risk of material shortage.";
 
         recommendedAction =
             "Contact the supplier and arrange an urgent alternative delivery.";
     }
 
-    // Rule 4: Medium criticality material shortage
-    else if (inventory.criticality === "Medium") {
+    // Rule R-03: Remaining stock coverage is one day or less
+    else if ((stockCoverageDays - delayDays) <= 1) {
         priority = "Medium";
+        ruleId = "R-03";
 
         explanation =
-            "The expected delivery delay exceeds available stock coverage for a medium-criticality material.";
+            "Available stock can cover the expected delivery delay, but the remaining stock coverage is one day or less.";
 
         recommendedAction =
-            "Monitor the material shortage and coordinate with the supplier.";
+            "Monitor inventory closely and coordinate with the supplier.";
     }
 
-    // Rule 5: Low criticality material shortage
+    // Rule R-04: Sufficient stock coverage
     else {
         priority = "Low";
+        ruleId = "R-04";
 
         explanation =
-            "The expected delivery delay exceeds stock coverage, but the material has low criticality.";
+            "Available stock is sufficient to cover the expected delivery delay with more than one day of remaining coverage.";
 
         recommendedAction =
-            "Review stock levels and schedule replenishment.";
+            "Monitor inventory and track the supplier delivery.";
     }
 
+    // Step 5: Return assessment results
     return {
         stockCoverageDays: Number.isFinite(stockCoverageDays)
             ? Number(stockCoverageDays.toFixed(2))
             : null,
 
-        expectedDelayDays,
+        expectedDelayDays: delayDays,
 
         shortageGap: Number.isFinite(shortageGap)
             ? Number(shortageGap.toFixed(2))
             : null,
 
         priority,
+        ruleId,
         explanation,
         recommendedAction
     };

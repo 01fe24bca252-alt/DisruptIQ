@@ -1,6 +1,6 @@
-
 console.log("DisruptIQ script.js loaded successfully!");
 const API = "http://localhost:5000/api";
+
 // Automatically attach login token to API requests
 const originalFetch = window.fetch.bind(window);
 
@@ -31,21 +31,46 @@ function showPage(pageId, link) {
         page.classList.add("hidden");
     });
 
-    document.getElementById(pageId).classList.remove("hidden");
-    // Load department accounts when Admin opens User Management
-if (pageId === "users") {
-    loadDepartmentUsers();
-}
+    const selectedPage = document.getElementById(pageId);
+    if (selectedPage) {
+        selectedPage.classList.remove("hidden");
+    }
+
+    // Refresh dropdown data whenever the related page is opened.
+    // This ensures the API request runs after login and the token is available.
+    if (pageId === "materials") {
+        loadSupplierOptions();
+        loadMaterials();
+    }
+
+    if (pageId === "inventory") {
+        loadMaterialOptions();
+        loadInventory();
+    }
+
+    if (pageId === "disruptions") {
+        loadDisruptionInventory();
+        loadDisruptions();
+    }
+
+    // Load department accounts when Admin opens User Management.
+    if (pageId === "users") {
+        loadDepartmentUsers();
+    }
 
     document.querySelectorAll("nav a").forEach(item => {
         item.classList.remove("active");
     });
-if (link) {
-    link.classList.add("active");
-}
 
-    document.getElementById("pageTitle").textContent =
-        pageId.charAt(0).toUpperCase() + pageId.slice(1);
+    if (link) {
+        link.classList.add("active");
+    }
+
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+        pageTitle.textContent =
+            pageId.charAt(0).toUpperCase() + pageId.slice(1);
+    }
 }
 
 // Add supplier through backend API
@@ -78,6 +103,7 @@ document.getElementById("supplierForm").addEventListener("submit", async functio
         alert("Supplier added successfully!");
         this.reset();
         loadSuppliers();
+        loadSupplierOptions();
         loadDashboard();
         loadDisruptionInventory();
 
@@ -218,27 +244,47 @@ async function loadDashboard() {
 
 // Load Suppliers into Material Dropdown
 async function loadSupplierOptions() {
+    const dropdown = document.getElementById("materialSupplier");
+
+    // Stop safely if this page does not contain the supplier dropdown.
+    if (!dropdown) return;
+
+    dropdown.innerHTML = '<option value="">Loading suppliers...</option>';
+
     try {
         const response = await fetch(`${API}/suppliers`);
-        const suppliers = await response.json();
 
-        const dropdown = document.getElementById("materialSupplier");
+        if (!response.ok) {
+            throw new Error("Unable to load suppliers. Please log in again or check your access.");
+        }
+
+        const suppliers = await response.json();
 
         dropdown.innerHTML = '<option value="">Select Supplier</option>';
 
+        if (!Array.isArray(suppliers) || suppliers.length === 0) {
+            dropdown.innerHTML = '<option value="">No suppliers available</option>';
+            return;
+        }
+
         suppliers.forEach(supplier => {
+            if (!supplier._id || !supplier.supplierName) return;
+
             const option = document.createElement("option");
             option.value = supplier._id;
             option.textContent = supplier.supplierName;
             dropdown.appendChild(option);
         });
 
+        if (dropdown.options.length === 1) {
+            dropdown.innerHTML = '<option value="">No valid suppliers available</option>';
+        }
+
     } catch (error) {
         console.error("Supplier dropdown error:", error);
+        dropdown.innerHTML = '<option value="">Unable to load suppliers</option>';
     }
 }
-
-
 
 // Display Materials
 async function loadMaterials() {
@@ -285,12 +331,9 @@ async function loadMaterials() {
     }
 }
 
-
 // Load Material Data
 loadSupplierOptions();
 loadMaterials();
-
-
 // Load Materials into Inventory Dropdown
 async function loadMaterialOptions() {
     try {
@@ -351,8 +394,9 @@ document.getElementById("inventoryForm").addEventListener("submit", async functi
         this.reset();
 
         loadInventory();
-loadDashboard();
-loadDisruptionInventory();
+        loadDashboard();
+        loadDisruptionInventory();
+
     } catch (error) {
         alert("Error: " + error.message);
     }
@@ -443,6 +487,7 @@ async function loadDisruptionInventory() {
 loadMaterialOptions();
 loadInventory();
 loadDisruptionInventory();
+
 // ================= DISRUPTION MANAGEMENT =================
 
 // Report a new disruption
@@ -652,7 +697,6 @@ if (teamForm) {
         }
     });
 }
-
 // Edit team
 async function editTeam(id) {
     const newName = prompt("Enter new team name:");
@@ -802,16 +846,16 @@ if (loginForm) {
             });
 
             if (result.user.role === "Admin") {
-    showPage("dashboard");
+                showPage("dashboard");
 
-    loadSuppliers();
-    loadDashboard();
-    loadMaterials();
-    loadInventory();
-    loadDisruptions();
-    loadTeams();
+                loadSuppliers();
+                loadDashboard();
+                loadMaterials();
+                loadInventory();
+                loadDisruptions();
+                loadTeams();
 
-} else {
+            } else {
                 const departmentPages = {
                     Supplier: "suppliers",
                     Material: "materials",
@@ -822,9 +866,9 @@ if (loginForm) {
 
                 showPage(departmentPages[result.user.department]);
 
-if (result.user.department === "Supplier") {
-    loadSuppliers();
-}
+                if (result.user.department === "Supplier") {
+                    loadSuppliers();
+                }
             }
 
         } catch (error) {
@@ -1018,6 +1062,7 @@ function escapeHTML(value) {
         }[char];
     });
 }
+
 // Logout User
 function logoutUser() {
     localStorage.removeItem("disruptiqToken");
